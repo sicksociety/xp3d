@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.agent/
+.agents/
+.codex/
+.gemini/
+.impeccable/
+/tmp/
+.github/agents/
+.github/hooks/
+.github/skills/
+
+# Vite output in static/ ships with the theme.

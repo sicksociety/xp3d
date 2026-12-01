@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "xp3d-ctfd Theme Settings",
+  "description": "Schema for the JSON stored in CTFd Admin → Config → Theme → Theme Settings.",
+  "type": "object",
+  "properties": {
+    "xp3d_host_label": {
+      "title": "Organization / Host Label",
+      "type": "string",
+      "default": "CTF Operations"
+    },
+    "xp3d_welcome_subtitle": {
+      "title": "Welcome Gate Subtitle",
+      "type": "string",
+      "description": "An empty value uses the CTF description or the built-in welcome copy.",
+      "default": ""
+    },
+    "xp3d_terminal_tagline": {
+      "title": "Terminal Tagline",
+      "type": "string",
+      "default": "CTF Workstation"
+    },
+    "xp3d_ambient_audio": {
+      "title": "Default Ambient Audio",
+      "enum": [true, false, "true", "false"],
+      "default": true
+    },
+    "xp3d_initial_view": {
+      "title": "Initial View",
+      "enum": ["overview", "focus"],
+      "default": "overview"
+    },
+    "xp3d_bezel_asset": {
+      "title": "Custom Bezel Image",
+      "$ref": "#/$defs/customAsset"
+    },
+    "xp3d_wallpaper_asset": {
+      "title": "Custom Desktop Wallpaper",
+      "$ref": "#/$defs/customAsset"
+    }
+  },
+  "$defs": {
+    "customAsset": {
+      "type": "string",
+      "description": "An image in the theme’s static/custom/ directory, specified relative to static/.",
+      "pattern": "^(?:custom/(?!\\.{1,2}(?:/|$))[^/\\\\%?#]+(?:/(?!\\.{1,2}(?:/|$))[^/\\\\%?#]+)*)?$",
+      "default": ""
+    }
+  }
+}
