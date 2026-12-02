@@ -1,0 +1,142 @@
+// Workstation design tokens & Bootstrap dark theme integration
+
+:root {
+  // Workstation palette. A palette can override these values on [data-palette].
+  --bg: #0b0c0e;
+  --surface: #121316;
+  --surface-raised: #181a1e;
+  --surface-hover: #1d2025;
+  --line: #24262b;
+  --line-strong: #34373f;
+  --text: #ecedef;
+  --muted: #8d919a;
+  --accent: #f2f3f5;
+  --on-accent: #0b0c0e;
+
+  // Channel values used by Bootstrap utilities with opacity modifiers.
+  --bg-rgb: 11, 12, 14;
+  --surface-rgb: 18, 19, 22;
+  --surface-raised-rgb: 24, 26, 30;
+  --text-rgb: 236, 237, 239;
+  --accent-rgb: 242, 243, 245;
+}
+
+:root,
+[data-palette],
+.xp-desktop {
+  --text-bright: var(--accent);
+  // Theme aliases preserving existing foundation selectors
+  --cf-bg: var(--bg);
+  --cf-surface: var(--surface);
+  --cf-surface-raised: var(--surface-raised);
+  --cf-surface-hover: var(--surface-hover);
+  --cf-text: var(--text);
+  --cf-text-bright: var(--text-bright);
+  --cf-muted: var(--muted);
+  --cf-border: var(--line);
+  --cf-border-strong: var(--line-strong);
+
+  // Semantic state tokens for Bootstrap alerts & validation
+  --cf-solved: #5ca679;
+  --cf-solved-tint: rgba(92, 166, 121, 0.14);
+  --cf-danger: #d95f59;
+  --cf-danger-tint: rgba(217, 95, 89, 0.14);
+  --cf-warning: var(--muted);
+  --cf-warning-tint: color-mix(in srgb, var(--muted) 14%, transparent);
+  --cf-info: #6d85a6;
+  --cf-info-tint: rgba(109, 133, 166, 0.16);
+
+  // Typography stacks (2 self-hosted latin woff2 files + non-Latin system fallback)
+  --font-display: "Sora", "IBM Plex Sans", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, "Noto Sans", sans-serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  --cf-font-display: var(--font-display);
+  --cf-font-sans: var(--font-sans);
+  --cf-font-mono: var(--font-mono);
+
+  // Layout & motion tokens
+  --cf-nav-height: 3.75rem;
+  --cf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --cf-duration: 160ms;
+
+  // Map Bootstrap 5.3 CSS variables onto Workstation tokens
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: var(--accent-rgb);
+  --bs-body-bg: var(--bg);
+  --bs-body-bg-rgb: var(--bg-rgb);
+  --bs-body-color: var(--text);
+  --bs-body-color-rgb: var(--text-rgb);
+  --bs-secondary-bg: var(--surface);
+  --bs-secondary-bg-rgb: var(--surface-rgb);
+  --bs-tertiary-bg: var(--surface-raised);
+  --bs-tertiary-bg-rgb: var(--surface-raised-rgb);
+  --bs-secondary-color: var(--muted);
+  --bs-tertiary-color: color-mix(in srgb, var(--muted) 70%, var(--bg));
+  --bs-emphasis-color: var(--text-bright);
+  --bs-emphasis-color-rgb: var(--accent-rgb);
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: color-mix(in srgb, var(--text) 12%, transparent);
+  --bs-link-color: var(--text);
+  --bs-link-color-rgb: var(--text-rgb);
+  --bs-link-hover-color: var(--text-bright);
+  --bs-link-hover-color-rgb: var(--accent-rgb);
+  --bs-code-color: var(--text);
+  --bs-body-font-family: var(--font-sans);
+
+  color-scheme: dark;
+  scrollbar-color: var(--line-strong) var(--bg);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--text) 22%, transparent);
+  color: var(--text-bright);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--text);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 1px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-palette] {
+    --cf-duration: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

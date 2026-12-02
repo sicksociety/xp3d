@@ -1,0 +1,21 @@
+/* Case File header band (replaces stock jumbotron for unmigrated sibling pages)
+-------------------------------------------------- */
+
+main.cf-main {
+  padding-top: var(--cf-nav-height);
+}
+
+.jumbotron {
+  padding: 2rem 1rem;
+  margin-bottom: 2rem;
+  text-align: left;
+  background-color: var(--cf-surface);
+  color: var(--cf-text);
+  border-bottom: 1px solid var(--cf-border);
+}
+
+@media (min-width: 576px) {
+  .jumbotron {
+    padding: 2.75rem 1.5rem;
+  }
+}

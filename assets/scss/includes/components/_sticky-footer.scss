@@ -1,0 +1,10 @@
+/* Sticky footer layout (flex column on body)
+-------------------------------------------------- */
+html {
+  min-height: 100%;
+}
+
+main.cf-main {
+  flex: 1 0 auto;
+  padding-bottom: 3rem;
+}

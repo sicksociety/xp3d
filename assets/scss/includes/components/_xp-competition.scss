@@ -1,0 +1,369 @@
+.xp-desktop:has(.xp-explorer) {
+  contain: layout;
+}
+
+.xp-page-scroll main:has(> .xp-explorer) {
+  display: flex;
+}
+
+.xp-explorer,
+.xp-scoreboard {
+  padding: 0.65rem;
+  background: var(--xp-silver);
+}
+
+.xp-explorer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.xp-explorer-grid {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.xp-category-tasks {
+  padding: 0.65rem;
+  border: 1px solid var(--xp-inset);
+  background: linear-gradient(#d9e7fa, #f1f5fb);
+  font-size: 0.88rem;
+
+  h1 {
+    margin: 0 0 0.4rem;
+    color: #173b73;
+    font-size: 0.98rem;
+  }
+
+  nav {
+    display: grid;
+    gap: 0.13rem;
+    margin-bottom: 0.7rem;
+  }
+
+  nav button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.25rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #173b73;
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background: #e8f0ff;
+    }
+    &[aria-pressed="true"] {
+      border-color: #275aa5;
+      background: var(--xp-selection);
+      color: #fff;
+    }
+  }
+
+  .form-control {
+    margin: 0.18rem 0 0.55rem;
+    padding: 0.25rem 0.35rem !important;
+  }
+}
+
+.xp-search-label {
+  font-weight: 600;
+}
+
+.xp-hide-solved {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  .form-check-input {
+    margin: 0;
+  }
+}
+
+.xp-solve-count,
+.xp-explorer-row {
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-explorer-list {
+  min-height: 12rem;
+}
+
+.xp-explorer-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-explorer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(4.5rem, 0.9fr) 3.5rem 3.1rem;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.1rem;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  border-bottom: 1px solid #dee5ef;
+  background: var(--xp-pane);
+  color: #222;
+  text-align: start;
+
+  > span:nth-last-child(-n + 2) {
+    text-align: end;
+  }
+  &:hover:not(:disabled) {
+    background: #e9f0fc;
+  }
+  &[aria-expanded="true"] {
+    background: var(--xp-selection);
+    color: #fff;
+  }
+  &:disabled {
+    color: #51575e;
+  }
+}
+
+.xp-explorer-columns {
+  background: linear-gradient(#faf9f2, var(--xp-silver));
+  color: #222;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.xp-explorer-name {
+  display: flex;
+  align-items: center;
+  gap: 0.37rem;
+  min-width: 0;
+}
+
+.xp-explorer-filename,
+.xp-explorer-category {
+  overflow-wrap: anywhere;
+}
+
+.xp-explorer-filename small {
+  margin-inline-start: 0.27rem;
+  color: #43554a;
+}
+
+.xp-file-solved .xp-explorer-filename small {
+  color: #226141;
+  font-weight: 600;
+}
+
+.xp-explorer-row[aria-expanded="true"] .xp-explorer-filename small {
+  color: inherit;
+}
+
+.xp-pane-message {
+  padding: 0.75rem;
+}
+
+.xp-challenge-layer {
+  position: fixed;
+  z-index: 1035;
+  inset: 0 0 var(--xp-bar-size);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 0.45rem;
+  background: #20395645;
+}
+
+.xp-challenge-window {
+  position: relative;
+  top: var(--xp-window-y, 0px);
+  left: var(--xp-window-x, 0px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(45rem, 100%);
+  max-height: 100%;
+  min-width: 0;
+  padding: 2px;
+  background: #8a9db2;
+  animation: xp-window-in 135ms ease-out;
+
+  .xp-titlebar h2 {
+    color: inherit;
+  }
+}
+
+.xp-challenge-body {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--xp-silver);
+
+  #challenge-window > .modal-dialog {
+    max-width: none;
+    margin: 0;
+    pointer-events: auto;
+  }
+
+  #challenge-window > .modal-dialog > .modal-content {
+    border: 0;
+    border-radius: 0;
+    background: var(--xp-silver);
+  }
+
+  .challenge-desc,
+  .challenge-files,
+  .challenge-hints {
+    overflow-wrap: anywhere;
+  }
+
+  .xp-group {
+    margin-block-end: 0.6rem;
+    .row {
+      margin-inline: 0;
+    }
+  }
+
+  .challenge-value {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.xp-instance-progress {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--xp-inset);
+  color: #15396a;
+  background: #e1ebfa;
+
+  progress {
+    width: 100%;
+    accent-color: #408344;
+  }
+}
+
+[data-xp-feedback-banner] {
+  display: inline-block;
+  padding: 0.08rem 0.35rem;
+  border: 1px solid #bda76c;
+  background: #fff1c4;
+  color: #493b21;
+}
+
+.xp-route-task-manager {
+  .xp-page-scroll {
+    background: var(--xp-silver);
+  }
+}
+
+.xp-scoreboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.16rem;
+
+  button {
+    position: relative;
+    padding: 0.38rem 0.75rem;
+    border: 1px solid var(--xp-inset);
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(#fff, #e3e7ec);
+    color: #263c60;
+    font-weight: 600;
+
+    &[aria-selected="true"] {
+      z-index: 1;
+      margin-bottom: -1px;
+      border-bottom-color: var(--xp-pane);
+      background: var(--xp-pane);
+      color: #16386c;
+    }
+  }
+}
+
+.xp-scoreboard-panel {
+  padding: 0.55rem;
+  border: 1px solid var(--xp-inset);
+  background: var(--xp-pane);
+}
+
+.xp-scoreboard-brackets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.27rem;
+  margin-bottom: 0.55rem;
+
+  [aria-pressed="true"] {
+    background: var(--xp-selection);
+    color: #fff;
+  }
+}
+
+.xp-scoreboard-status {
+  padding: 1rem !important;
+  color: #354d6a;
+}
+
+.xp-scoreboard-list {
+  th[scope="row"] {
+    width: 4.7rem;
+    background: transparent;
+  }
+
+  .xp-podium :is(th, td) {
+    background: #e7eef9;
+  }
+
+  .xp-selected :is(th, td) {
+    background: var(--xp-selection);
+    color: #fff;
+  }
+}
+
+.xp-bracket-name,
+.xp-self-rank {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  color: inherit;
+  font-size: 0.85em;
+}
+
+.xp-self-rank {
+  font-weight: 600;
+}
+
+.xp-performance-frame {
+  box-shadow: inset 0 1px 3px #36597b27;
+
+  #score-graph {
+    width: 100%;
+    min-height: 23rem;
+    height: min(58vh, 36rem);
+  }
+}
+
+@media (max-width: 768px) {
+  .xp-explorer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xp-category-tasks nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+}
+
+@media (max-width: 495px) {
+  .xp-explorer-category {
+    display: none;
+  }
+  .xp-explorer-row {
+    grid-template-columns: minmax(0, 1fr) 3rem 2.9rem;
+  }
+  .xp-challenge-layer {
+    padding: 0.16rem;
+  }
+}
