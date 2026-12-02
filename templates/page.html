@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "components/xp-credits.html" import workstation_credits %}
+{% from "components/xp-settings.html" import event_name with context %}
+{% set xp_window_kind = 'briefing' if request.path == '/' else 'explorer' %}
+{% if xp_window_kind == 'briefing' %}
+  {% set xp_window_title %}{% trans event=event_name %}Welcome to {{ event }} — Briefing.txt{% endtrans %}{% endset %}
+{% endif %}
+
+{% block content %}
+  {% if xp_window_kind == 'briefing' %}
+    {% set show_public_standings = Configs.score_visibility == 'public' and Configs.account_visibility != 'admins' %}
+    <article class="xp-briefing" x-data="LandingBriefing({{ 'true' if show_public_standings else 'false' }})">
+      <header class="xp-briefing-header">
+        <h1>{{ event_name }}</h1>
+        {% if Configs.ctf_description %}<p>{{ Configs.ctf_description }}</p>{% endif %}
+      </header>
+      <div class="xp-briefing-details">
+        <fieldset class="xp-group" id="xp-briefing-status">
+          <legend>{% trans %}Event Status{% endtrans %}</legend>
+          <div class="xp-briefing-state" x-cloak>
+            <span class="xp-state-light" :data-phase="phase" aria-hidden="true"></span>
+            <strong x-show="phase === 'pending'">{% trans %}Pre-start{% endtrans %}</strong>
+            <strong x-show="phase === 'live' || phase === 'open'">{% trans %}Live{% endtrans %}</strong>
+            <strong x-show="phase === 'closed'">{% trans %}Ended{% endtrans %}</strong>
+          </div>
+          <div class="xp-countdown" x-cloak x-show="phase !== 'closed'">
+            <span x-show="phase === 'pending'">{% trans %}Starts in{% endtrans %}</span>
+            <span x-show="phase === 'live'">{% trans %}Time remaining{% endtrans %}</span>
+            <span x-show="phase === 'open'">{% trans %}UTC clock{% endtrans %}</span>
+            <span class="xp-countdown-value" x-text="countdownValue"></span>
+          </div>
+          <div class="xp-briefing-actions" x-cloak>
+            {% set may_open_challenges = authed() or Configs.challenge_visibility == 'public' %}
+            <a class="xp-luna-button xp-luna-primary" x-show="phase === 'live' || phase === 'open'"
+              href="{{ url_for('challenges.listing') if may_open_challenges else url_for('auth.login', next=url_for('challenges.listing')) }}">
+              {% trans %}Start Hacking{% endtrans %}
+            </a>
+            {% if not authed() %}
+              {% if registration_visible() %}
+                <a class="xp-luna-button xp-luna-primary" x-show="phase === 'pending'" href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a>
+              {% endif %}
+              <a class="xp-luna-button" x-show="phase === 'pending'" href="{{ url_for('auth.login') }}">{% trans %}Log On{% endtrans %}</a>
+            {% endif %}
+            {% if show_public_standings %}
+              <a class="xp-luna-button xp-luna-primary" x-show="phase === 'closed'" href="{{ url_for('scoreboard.listing') }}">{% trans %}View Standings{% endtrans %}</a>
+            {% endif %}
+          </div>
+        </fieldset>
+        <fieldset class="xp-group">
+          <legend>{% trans %}UTC Window{% endtrans %}</legend>
+          <dl class="xp-briefing-times" x-cloak>
+            <div>
+              <dt>{% trans %}Starts{% endtrans %}</dt>
+              <dd><time x-show="startUtc" x-text="startUtc"></time><span x-show="!startUtc">{% trans %}No scheduled start{% endtrans %}</span></dd>
+            </div>
+            <div>
+              <dt>{% trans %}Ends{% endtrans %}</dt>
+              <dd><time x-show="endUtc" x-text="endUtc"></time><span x-show="!endUtc">{% trans %}No scheduled end{% endtrans %}</span></dd>
+            </div>
+          </dl>
+        </fieldset>
+      </div>
+
+      {% if show_public_standings %}
+        <fieldset class="xp-group xp-briefing-standings">
+          <legend>{% trans %}Standings{% endtrans %}</legend>
+          <div class="xp-list-pane" x-cloak>
+            <p x-show="standingsLoading" role="status">{% trans %}Loading standings…{% endtrans %}</p>
+            <p x-show="!standingsLoading && standingsError" role="status">{% trans %}Standings are temporarily unavailable.{% endtrans %}</p>
+            <p x-show="!standingsLoading && !standingsError && !topStandings.length">{% trans %}No standings yet.{% endtrans %}</p>
+            <table x-show="!standingsLoading && !standingsError && topStandings.length">
+              <thead>
+                <tr><th scope="col">{% trans %}Rank{% endtrans %}</th><th scope="col">{{ get_mode_as_word(capitalize=True) }}</th><th scope="col">{% trans %}Score{% endtrans %}</th></tr>
+              </thead>
+              <tbody>
+                <template x-for="entry in topStandings" :key="entry.account_id">
+                  <tr :class="{ 'xp-selected': entry.isSelf }">
+                    <td x-text="entry.rank"></td>
+                    <td><a :href="entry.account_url" x-text="entry.name"></a></td>
+                    <td x-text="entry.score"></td>
+                  </tr>
+                </template>
+                <template x-if="selfEntry && !topStandings.some(entry => entry.account_id === selfEntry.account_id)">
+                  <tr class="xp-selected"><td x-text="selfEntry.rank"></td><td><a :href="selfEntry.account_url" x-text="selfEntry.name"></a></td><td x-text="selfEntry.score"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          <a class="xp-standings-link" href="{{ url_for('scoreboard.listing') }}">{% trans %}Full standings{% endtrans %}</a>
+        </fieldset>
+      {% endif %}
+
+      {% if content and content | trim %}
+      {# Historical setup HTML is a comparison string only. The stock splash is never emitted. #}
+      {% set briefing_html = ('%s' | format(content)).split() | join(' ') | replace('> <', '><') | replace(' />', '>') %}
+      {% set banner = briefing_html.partition(' src="')[2].partition('"')[0] %}
+      {% set stock_banners = [
+        url_for('views.themes', path='img/logo.png'),
+        url_for('views.themes', theme='mytheme', path='img/logo.png'),
+        url_for('views.themes', theme='core-beta', path='img/logo.png'),
+        url_for('views.themes', theme='core', path='img/logo.png')
+      ] %}
+      {% set stock_splash %}
+        <div class="row">
+          <div class="col-md-6 offset-md-3">
+            <img class="w-100 mx-auto d-block" style="max-width: 500px;padding: 50px;padding-top: 14vh;" src="{{ banner }}">
+            <h3 class="text-center">
+              <p>A cool CTF platform from <a href="https://ctfd.io">ctfd.io</a></p>
+              <p>Follow us on social media:</p>
+              <a href="https://twitter.com/ctfdio"><i class="fab fa-twitter fa-2x" aria-hidden="true"></i></a>&nbsp;
+              <a href="https://facebook.com/ctfdio"><i class="fab fa-facebook fa-2x" aria-hidden="true"></i></a>&nbsp;
+              <a href="https://github.com/ctfd"><i class="fab fa-github fa-2x" aria-hidden="true"></i></a>
+            </h3>
+            <br>
+            <h4 class="text-center">
+              <a href="admin">Click here</a> to login and setup your CTF
+            </h4>
+          </div>
+        </div>
+      {% endset %}
+      {% set stock_html = ('%s' | format(stock_splash)).split() | join(' ') | replace('> <', '><') %}
+      {% set stock_text = 'a cool ctf platform from ctfd.io' %}
+      {% set is_stock_briefing = (banner in stock_banners and briefing_html | replace(' fa-4x"', ' fa-2x"') == stock_html)
+        or briefing_html | lower in [stock_text, '<p>' ~ stock_text ~ '</p>',
+          '<p>a cool ctf platform from <a href="https://ctfd.io">ctfd.io</a></p>'] %}
+        {% if not is_stock_briefing %}
+          <section class="xp-document cf-prose" aria-label="{% trans %}Organizer briefing{% endtrans %}">{{ content | safe }}</section>
+        {% endif %}
+      {% endif %}
+      <footer>{{ workstation_credits() }}</footer>
+    </article>
+  {% else %}
+    <article class="xp-document xp-cms cf-prose">
+      {{ content | safe }}
+    </article>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/page.js") }}
+{% endblock %}

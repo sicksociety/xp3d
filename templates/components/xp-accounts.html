@@ -1,0 +1,77 @@
+{% import "components/xp-desktop.html" as xp %}
+
+{% macro profile_tabs() %}
+<div class="xp-scoreboard-tabs xp-property-tabs" role="tablist" aria-label="{% trans %}Account properties{% endtrans %}">
+  <button class="active" id="xp-general-tab" data-bs-toggle="tab" data-bs-target="#xp-general" type="button" role="tab"
+    aria-controls="xp-general" aria-selected="true">{% trans %}General{% endtrans %}</button>
+  <button id="xp-activity-tab" data-bs-toggle="tab" data-bs-target="#xp-activity" type="button" role="tab"
+    aria-controls="xp-activity" aria-selected="false">{% trans %}Activity{% endtrans %}</button>
+</div>
+{% endmacro %}
+
+{% macro identity(subject, kind, private=false) %}
+<header class="xp-account-header">
+  {{ xp.icon('people' if kind == 'team' else 'account') }}
+  {% if kind == 'team' %}
+    <h1 id="team-id" {% if private %}team-id="{{ subject.id }}"{% else %}data-ctfd-team-id="{{ subject.id }}"{% endif %}>{{ subject.name }}</h1>
+  {% else %}
+    <h1>{{ subject.name }}</h1>
+  {% endif %}
+  {% if subject.oauth_id %}
+    <a class="xp-profile-badge" href="https://majorleaguecyber.org/{{ 't' if kind == 'team' else 'u' }}/{{ subject.name }}">{% trans %}Official{% endtrans %}</a>
+  {% endif %}
+</header>
+{% endmacro %}
+
+{% macro details(subject, kind) %}
+  {% set has_website = subject.website and (subject.website.startswith('http://') or subject.website.startswith('https://')) %}
+  {% if (kind == 'user' and subject.team_id) or subject.affiliation or subject.country or subject.bracket_id or subject.fields or has_website %}
+    <fieldset class="xp-group">
+      <legend>{% trans %}Account Details{% endtrans %}</legend>
+      <dl class="xp-account-details">
+        {% if kind == 'user' and subject.team_id %}
+          <div><dt>{% trans %}Team{% endtrans %}</dt><dd><a href="{{ url_for('teams.public', team_id=subject.team_id) }}">{{ subject.team.name }}</a></dd></div>
+        {% endif %}
+        {% if subject.affiliation %}
+          <div><dt>{% trans %}Affiliation{% endtrans %}</dt><dd>{{ subject.affiliation }}</dd></div>
+        {% endif %}
+        {% if subject.country %}
+          <div><dt>{% trans %}Country{% endtrans %}</dt><dd><i class="flag-{{ subject.country.lower() }}"></i> {{ lookup_country_code(subject.country) }}</dd></div>
+        {% endif %}
+        {% if subject.bracket_id %}
+          <div><dt>{% trans %}Bracket{% endtrans %}</dt><dd>{{ subject.bracket.name }}</dd></div>
+        {% endif %}
+        {% for field in subject.fields %}
+          <div><dt>{{ field.name }}</dt><dd>{{ field.value }}</dd></div>
+        {% endfor %}
+        {% if has_website %}
+          <div><dt>{% trans %}Website{% endtrans %}</dt><dd><a href="{{ subject.website }}" target="_blank" rel="noopener">{{ subject.website }}</a></dd></div>
+        {% endif %}
+      </dl>
+    </fieldset>
+  {% endif %}
+{% endmacro %}
+
+{% macro award_icon(name) %}
+  {% set named_awards = ['shield', 'bug', 'crown', 'crosshairs', 'ban', 'brain', 'lightning', 'code', 'cowboy', 'angry'] %}
+  {{ xp.icon('award-' ~ (name if name in named_awards else 'medal')) }}
+{% endmacro %}
+
+{% macro awards(records) %}
+  {% if records %}
+    <h2 class="xp-pane-heading">{% trans %}Awards{% endtrans %}</h2>
+    <ul class="xp-profile-awards xp-list-pane" role="list">
+      {% for award in records %}
+        <li class="xp-award-item">
+          {{ award_icon(award.icon) }}
+          <div>
+            <strong>{{ award.name }}</strong>
+            {% if award.category %}<span class="xp-award-category">{{ award.category }}</span>{% endif %}
+            {% if award.description %}<p>{{ award.description }}</p>{% endif %}
+          </div>
+          <span class="xp-award-value">{{ award.value }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% set settings = Configs.theme_settings if Configs.theme_settings is mapping else {} %}
+{% set event_name = Configs.ctf_name or _('CTF Workstation') %}
+{% set host_label = (settings.xp3d_host_label | trim if settings.xp3d_host_label is string else '') or _('CTF Operations') %}
+
+{% macro asset_url(value) -%}
+  {%- if value is string -%}
+    {%- set path = value | trim -%}
+    {%- set segments = path.split('/') -%}
+    {%- if path.startswith('custom/') and '' not in segments and '.' not in segments and '..' not in segments
+      and '\\' not in path and '%' not in path and '?' not in path and '#' not in path -%}
+      {{ url_for('views.themes', path=path) }}
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}

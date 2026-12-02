@@ -1,0 +1,173 @@
+{% from "components/xp-settings.html" import settings, event_name, host_label, asset_url with context %}
+{% from "components/xp-credits.html" import workstation_credits %}
+{% import "components/xp-desktop.html" as xp with context %}
+{% set xp_shell = request.endpoint != 'views.setup' %}
+{% set xp_route_titles = {
+  'challenges.listing': _('Challenges'),
+  'scoreboard.listing': _('Scoreboard'),
+  'teams.listing': _('Teams'),
+  'teams.private': _('My Team'),
+  'users.listing': _('Users'),
+  'users.private': _('Profile'),
+  'views.settings': _('Settings'),
+  'views.notifications': _('Notifications'),
+  'auth.login': _('Log On'),
+  'auth.register': _('Register'),
+  'auth.reset_password': _('Reset Password')
+} %}
+{% set xp_title = xp_window_title | default(none) or title or xp_route_titles.get(request.endpoint) or event_name %}
+{% set xp_address = 'C:\\' ~ 'CTF' ~ '\\' ~ (request.path.strip('/').replace('/', '\\')) %}
+<!DOCTYPE html>
+<html lang="{{ get_locale() }}" data-bs-theme="dark">
+<head>
+  <title>{{ title or event_name }}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="{{ Configs.ctf_small_icon }}" type="image/x-icon">
+
+  {{ meta | safe }}
+
+  {% block stylesheets %}
+    {{ Assets.css("assets/scss/main.scss") }}
+  {% endblock %}
+
+  {{ Plugins.styles }}
+
+  <script type="text/javascript">
+      window.init = {
+          'urlRoot': "{{ request.script_root }}",
+          'csrfNonce': "{{ Session.nonce }}",
+          'userMode': "{{ Configs.user_mode }}",
+          'userId': {{ Session.id }},
+          'userName': {{ User.name | tojson }},
+          'userEmail': {{ User.email | tojson }},
+          'userVerified': {{ User.verified | tojson }},
+          'teamId': {{ Team.id | tojson }},
+          'teamName': {{ Team.name | tojson }},
+          'start': {{ Configs.start | tojson }},
+          'end': {{ Configs.end | tojson }},
+          'themeSettings': {{ Configs.theme_settings | tojson }},
+          'eventSounds': [
+            {{ url_for('views.themes', path='sounds/notification.webm') | tojson }},
+            {{ url_for('views.themes', path='sounds/notification.mp3') | tojson }},
+          ],
+      }
+  </script>
+
+  {{ Configs.theme_header }}
+</head>
+<body{% if xp_shell %} class="xp-body"{% endif %}>
+<a class="cf-skip-link" href="#main-content">{% trans %}Skip to main content{% endtrans %}</a>
+
+{{ xp.symbols() }}
+{% if xp_shell %}
+<div class="xp-stage" data-xp-stage data-view="focus"
+  data-event-name="{{ event_name }}" data-host-label="{{ host_label }}"
+  data-initial-view="{{ 'focus' if settings.xp3d_initial_view == 'focus' else 'overview' }}"
+  data-ambient-audio="{{ 'false' if settings.xp3d_ambient_audio is sameas false or settings.xp3d_ambient_audio == 'false' else 'true' }}">
+  <dialog class="xp-boot" data-xp-boot aria-labelledby="xp-boot-title" aria-describedby="xp-boot-description">
+    <div class="xp-boot-welcome">
+      <div class="xp-boot-card">
+        <h1 id="xp-boot-title">{% trans event=event_name %}Welcome to {{ event }}{% endtrans %}</h1>
+        <p id="xp-boot-description">{{ (settings.xp3d_welcome_subtitle | trim if settings.xp3d_welcome_subtitle is string else '') or Configs.ctf_description or _('Open the workstation to view challenges, rules, and standings.') }}</p>
+        <p class="xp-boot-tag">{{ (settings.xp3d_terminal_tagline | trim if settings.xp3d_terminal_tagline is string else '') or _('CTF Workstation') }}</p>
+        <footer class="xp-boot-credit">{{ workstation_credits() }}</footer>
+      </div>
+      <button type="button" class="xp-boot-enter" data-xp-boot-enter autofocus>
+        {% trans %}[ OK — ENTER WORKSTATION ]{% endtrans %}
+      </button>
+      <p class="xp-boot-hint"><span>{% trans %}Click anywhere or press Enter to begin{% endtrans %}</span></p>
+    </div>
+  </dialog>
+  <canvas class="xp-scene" data-xp-scene aria-hidden="true" hidden></canvas>
+  <aside class="xp-overview-hud" data-xp-overview-hud aria-label="{% trans %}Workstation controls{% endtrans %}" hidden>
+    <strong class="xp-overview-label"><span>{{ event_name }}</span></strong>
+    <span class="xp-overview-label"><span>{% trans %}CTF Workstation{% endtrans %} • {{ host_label }}</span></span>
+    <div class="xp-overview-controls">
+      <time class="xp-overview-label" data-xp-overview-clock aria-label="{% trans %}UTC time{% endtrans %}">--:--:--</time>
+      <button type="button" data-xp-sound aria-pressed="true" aria-label="{% trans %}Ambient and click sounds{% endtrans %}"
+        title="{% trans %}Ambient and click sounds{% endtrans %}">{{ xp.icon('sound-off') }} {{ xp.icon('sound') }}</button>
+      {{ xp.free_camera_button() }}
+    </div>
+  </aside>
+  <div class="xp-bezel" data-xp-bezel role="group" aria-label="{% trans %}CRT controls{% endtrans %}" hidden>
+    {% set bezel_url = asset_url(settings.xp3d_bezel_asset) | trim %}
+    <span class="xp-bezel-badge">
+      <span class="xp-bezel-emblem" aria-hidden="true"{% if bezel_url %} style="background-image: url({{ bezel_url | tojson | forceescape }})"{% endif %}>
+        {% if not bezel_url %}{{ xp.icon('workstation') }}{% endif %}
+      </span>
+      <span class="xp-bezel-name" title="{{ event_name }}">{{ event_name }}</span>
+    </span>
+    <div class="xp-bezel-controls">
+      <span class="xp-power-led" role="img" aria-label="{% trans %}Power on{% endtrans %}"></span>
+      <button type="button" data-xp-degauss>{% trans %}Degauss{% endtrans %}</button>
+      <button type="button" data-xp-view
+        data-desk-label="{% trans %}Overview{% endtrans %}" data-focus-label="{% trans %}Screen Focus{% endtrans %}">
+        <span data-xp-view-label>{% trans %}Screen Focus{% endtrans %}</span>
+      </button>
+    </div>
+    <span class="xp-maker-mark">by sicksociety</span>
+  </div>
+  {% set wallpaper_url = asset_url(settings.xp3d_wallpaper_asset) | trim %}
+  <div class="xp-desktop" data-bs-theme="light" data-xp-desktop{% if wallpaper_url %} style="--xp-wallpaper: url({{ wallpaper_url | tojson | forceescape }})"{% endif %}>
+    <div class="xp-workspace" data-xp-workspace>
+      {{ xp.shortcuts() }}
+      <section class="xp-window xp-route-window{% if xp_window_kind | default('explorer') == 'task-manager' %} xp-route-task-manager{% endif %}{% if xp_window_kind | default('explorer') in ['auth', 'wizard', 'error'] %} xp-route-dialog{% endif %}{% if xp_window_kind == 'error' %} xp-route-error{% endif %}{% if xp_window_kind | default('explorer') == 'property' %} xp-route-property{% endif %}" id="xp-route-window" aria-labelledby="xp-route-title" data-xp-window>
+        <header class="xp-titlebar" data-xp-titlebar>
+          {{ xp.icon(xp_error_icon | default('account' if xp_window_kind | default('explorer') == 'auth' else 'note')) }}
+          <div id="xp-route-title">{{ xp_title }}</div>
+          <button class="xp-window-button" data-xp-minimize type="button" aria-label="{% trans %}Minimize{% endtrans %}"
+            title="{% trans %}Minimize{% endtrans %}">{{ xp.icon('minimize') }}</button>
+          {% if xp_cancel_url is defined %}
+            <a class="xp-window-button xp-window-close" href="{{ xp_cancel_url }}" aria-label="{% trans %}Close{% endtrans %}"
+              title="{% trans %}Close{% endtrans %}">{{ xp.icon('close') }}</a>
+          {% endif %}
+        </header>
+        {% if xp_window_kind | default('explorer') not in ['auth', 'wizard', 'property', 'task-manager', 'error'] %}
+          {{ xp.window_bars(xp_window_address | default(xp_address), xp_window_kind | default('explorer') != 'briefing') }}
+        {% endif %}
+        <div class="xp-page-scroll">
+{% else %}
+  {% include "components/navbar.html" %}
+{% endif %}
+
+<main id="main-content" role="main" class="cf-main" tabindex="-1">
+  {% block content %}
+  {% endblock %}
+</main>
+
+{% if xp_shell %}
+        </div>
+        {{ xp.status_bar() }}
+      </section>
+    </div>
+    {{ xp.taskbar(xp_title) }}
+    <div class="xp-scanlines" aria-hidden="true"></div>
+    {{ xp.system_info() }}
+    {{ xp.feedback() }}
+    {% include "components/snackbar.html" %}
+    {% include "components/notifications.html" %}
+  </div>
+</div>
+{% else %}
+<footer class="cf-footer">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="cf-tabular">{{ event_name }}</span>
+    <a href="https://ctfd.io">
+      <small>{% trans %}Powered by CTFd{% endtrans %}</small>
+    </a>
+  </div>
+</footer>
+  {% include "components/snackbar.html" %}
+  {% include "components/notifications.html" %}
+{% endif %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/page.js") }}
+{% endblock %}
+
+{{ Plugins.scripts }}
+
+{{ Configs.theme_footer }}
+</body>
+</html>
