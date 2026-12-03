@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set xp_window_title = 'C:\\CTF\\Challenges' %}
+{% set xp_window_address = xp_window_title %}
+
+{% block content %}
+  <section class="xp-explorer"
+    x-data="ChallengeBoard"
+    @load-challenges.window="loadChallenges()"
+    @xp3d:category.window="category = $event.detail"
+    @load-challenge.window="loadChallenge($event.detail)"
+    @hashchange.window="openHash()"
+    data-dialog-default="{% trans %}Challenge{% endtrans %}"
+    data-dialog-uncategorized="{% trans %}Uncategorized{% endtrans %}"
+    data-dialog-format="{% trans %}[category] - [name] ([points] pts){% endtrans %}"
+    data-verification-error="{% trans %}Flag Verification Error{% endtrans %}"
+    data-incorrect="{% trans %}Incorrect flag. Access is denied.{% endtrans %}"
+    data-accepted="{% trans %}Flag Accepted{% endtrans %}"
+    data-points="{% trans %}+[points] pts{% endtrans %}"
+    data-first-blood="{% trans %}First Blood!{% endtrans %}"
+    data-solved="{% trans %}Challenge Solved: [name]{% endtrans %}"
+    data-already-solved="{% trans %}You have already solved this challenge.{% endtrans %}"
+    data-paused="{% trans %}Flag submissions are paused.{% endtrans %}"
+    data-ratelimited="{% trans %}Too many attempts. Please wait before trying again.{% endtrans %}"
+    data-instance-ready="{% trans %}Instance ready{% endtrans %}"
+    data-instance-stopped="{% trans %}Instance stopped{% endtrans %}">
+    <div class="xp-explorer-grid" :inert="selectedId !== null && !minimized">
+      <aside class="xp-category-tasks">
+        <h1>{% trans %}Category Tasks{% endtrans %}</h1>
+        <nav aria-label="{% trans %}Challenge categories{% endtrans %}" x-cloak x-show="loaded && challenges.length">
+          <button type="button" :aria-pressed="String(category === null)" @click="category = null">
+            {{ xp.icon('folder') }} <span>{% trans %}All Challenges{% endtrans %}</span>
+            <span class="xp-solve-count" x-text="allCounts"></span>
+          </button>
+          <template x-for="entry in categoryCounts" :key="entry.name">
+            <button type="button" :aria-pressed="String(category === entry.name)" @click="category = entry.name">
+              {{ xp.icon('folder') }}
+              <span x-text="entry.name || $el.dataset.uncategorized" data-uncategorized="{% trans %}Uncategorized{% endtrans %}"></span>
+              <span class="xp-solve-count" x-text="entry.solved + '/' + entry.total"></span>
+            </button>
+          </template>
+        </nav>
+        <label class="xp-search-label" for="case-search">{% trans %}Search challenges{% endtrans %}</label>
+        <input id="case-search" x-ref="search" class="form-control" type="search" x-model="query">
+        <label class="xp-hide-solved"><input class="form-check-input" type="checkbox" x-model="unsolvedOnly"> {% trans %}Hide Solved{% endtrans %}</label>
+      </aside>
+
+      <div class="xp-explorer-list xp-list-pane">
+        {% include "components/errors.html" %}
+        <p role="status" x-show="!loaded">{% trans %}Loading challenges…{% endtrans %}</p>
+        <div class="xp-pane-message" x-cloak x-show="listError">
+          <p role="alert">{% trans %}Could not load challenges.{% endtrans %}</p>
+          <button class="xp-luna-button" type="button" @click="loadChallenges()">{% trans %}Retry{% endtrans %}</button>
+        </div>
+        <p role="status" x-cloak x-show="loaded && !listError && !visibleChallenges.length">{% trans %}No challenges match these filters.{% endtrans %}</p>
+
+        <div x-cloak x-show="loaded && visibleChallenges.length">
+          <div class="xp-explorer-row xp-explorer-columns" aria-hidden="true">
+            <span>{% trans %}Name{% endtrans %}</span>
+            <span class="xp-explorer-category">{% trans %}Category{% endtrans %}</span>
+            <span>{% trans %}Points{% endtrans %}</span>
+            <span>{% trans %}Solves{% endtrans %}</span>
+          </div>
+          <ul class="xp-explorer-files" role="list">
+            <template x-for="challenge in visibleChallenges" :key="challenge.id">
+              <li>
+                <button class="xp-explorer-row challenge-button" type="button"
+                  :class="rowClasses(challenge)" :data-case-id="challenge.id" :value="challenge.id"
+                  :aria-expanded="String(selectedId === challenge.id && !minimized)" aria-controls="case-detail"
+                  :disabled="challenge.type === 'hidden'" @click="loadChallenge(challenge.id, $el)">
+                  <span class="xp-explorer-name">
+                    <span x-show="challenge.solved_by_me">{{ xp.icon('success') }}</span>
+                    <span x-show="!challenge.solved_by_me">{{ xp.icon('note') }}</span>
+                    <span class="xp-explorer-filename">
+                      <span x-text="challenge.name"></span>
+                      <small x-show="challenge.solved_by_me">{% trans %}Solved{% endtrans %}</small>
+                      <small x-show="challenge.type === 'hidden'">{% trans %}Locked{% endtrans %}</small>
+                    </span>
+                  </span>
+                  <span class="xp-explorer-category" x-text="challenge.category || $el.dataset.uncategorized" data-uncategorized="{% trans %}Uncategorized{% endtrans %}"></span>
+                  <span><span class="visually-hidden">{% trans %}Points{% endtrans %}</span><span x-text="challenge.value"></span></span>
+                  <span><span class="visually-hidden">{% trans %}Solves{% endtrans %}</span><span x-text="challenge.solves ?? '—'"></span></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <template x-teleport=".xp-task-list">
+      <button id="xp-challenge-task" class="xp-task" type="button" x-cloak x-show="selectedId !== null"
+        :aria-pressed="String(!minimized)" aria-controls="case-detail" @click="toggleChallengeWindow(true)">
+        {{ xp.icon('note') }} <span x-text="dialogTitle"></span>
+      </button>
+    </template>
+    <div class="xp-challenge-layer" x-ref="panelLayer" x-cloak x-show="selectedId !== null && !minimized" @keydown="handleDialogKey($event)">
+      <section id="case-detail" class="xp-window xp-challenge-window" x-ref="panel" role="dialog" aria-labelledby="case-detail-title">
+        <header class="xp-titlebar" x-ref="panelTitlebar">
+          {{ xp.icon('note') }}
+          <h2 id="case-detail-title" x-ref="panelTitle" tabindex="-1" x-text="dialogTitle"></h2>
+          <button class="xp-window-button" type="button" @click="toggleChallengeWindow()" aria-label="{% trans %}Minimize{% endtrans %}">{{ xp.icon('minimize') }}</button>
+          <button class="xp-window-button xp-window-close" type="button" @click="closeChallenge()" aria-label="{% trans %}Close{% endtrans %}">{{ xp.icon('close') }}</button>
+        </header>
+        <div class="xp-challenge-body" x-ref="panelBody">
+          <p class="xp-pane-message" role="status" hidden :hidden="!caseLoading">{% trans %}Loading challenge…{% endtrans %}</p>
+          <div class="xp-pane-message" x-show="caseError">
+            <p role="alert">{% trans %}Could not open this challenge.{% endtrans %}</p>
+            <button class="xp-luna-button" type="button" @click="loadChallenge(selectedId)">{% trans %}Retry{% endtrans %}</button>
+          </div>
+          <div class="xp-instance-progress" x-show="instanceOperation" role="status">
+            <span x-show="instanceOperation === 'start'">{% trans %}Starting instance…{% endtrans %}</span>
+            <span x-show="instanceOperation === 'stop'">{% trans %}Stopping instance…{% endtrans %}</span>
+            <progress :aria-label="instanceOperation === 'stop' ? $el.dataset.stop : $el.dataset.start"
+              data-start="{% trans %}Starting instance{% endtrans %}" data-stop="{% trans %}Stopping instance{% endtrans %}"></progress>
+          </div>
+          <div id="challenge-window" x-ref="challengeWindow" x-data="" :aria-busy="String(caseLoading)"
+            @click="handleLegacyDismiss($event)" x-html="$store.challenge.view"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/challenges.js") }}
+{% endblock %}

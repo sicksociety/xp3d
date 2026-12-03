@@ -1,0 +1,92 @@
+<form>
+  <fieldset>
+    <legend>{% trans %}Workstation{% endtrans %}</legend>
+    <div class="form-group">
+      <label for="xp3d_host_label">{% trans %}Organization / Host Label{% endtrans %}</label>
+      <input type="text" class="form-control" id="xp3d_host_label" name="xp3d_host_label"
+        placeholder="{% trans %}CTF Operations{% endtrans %}">
+    </div>
+    <div class="form-group">
+      <label for="xp3d_welcome_subtitle">{% trans %}Welcome Gate Subtitle{% endtrans %}</label>
+      <input type="text" class="form-control" id="xp3d_welcome_subtitle" name="xp3d_welcome_subtitle"
+        placeholder="{% trans %}Uses the CTF description{% endtrans %}">
+    </div>
+    <div class="form-group">
+      <label for="xp3d_terminal_tagline">{% trans %}Terminal Tagline{% endtrans %}</label>
+      <input type="text" class="form-control" id="xp3d_terminal_tagline" name="xp3d_terminal_tagline"
+        placeholder="{% trans %}CTF Workstation{% endtrans %}">
+    </div>
+    <div class="form-group">
+      <label for="xp3d_bezel_asset">{% trans %}Custom Bezel Image{% endtrans %}</label>
+      <input type="text" class="form-control" id="xp3d_bezel_asset" name="xp3d_bezel_asset"
+        placeholder="{% trans %}custom/bezel.png{% endtrans %}" aria-describedby="xp3d_bezel_asset_help">
+      <small id="xp3d_bezel_asset_help" class="form-text text-muted">{% trans %}Path below the theme’s static/ directory.{% endtrans %}</small>
+    </div>
+    <div class="form-group">
+      <label for="xp3d_wallpaper_asset">{% trans %}Custom Desktop Wallpaper{% endtrans %}</label>
+      <input type="text" class="form-control" id="xp3d_wallpaper_asset" name="xp3d_wallpaper_asset"
+        placeholder="{% trans %}custom/wallpaper.webp{% endtrans %}" aria-describedby="xp3d_wallpaper_asset_help">
+      <small id="xp3d_wallpaper_asset_help" class="form-text text-muted">{% trans %}Path below the theme’s static/ directory.{% endtrans %}</small>
+    </div>
+    <div class="form-group">
+      <label for="xp3d_ambient_audio">{% trans %}Default Ambient Audio{% endtrans %}</label>
+      <select class="form-control custom-select" id="xp3d_ambient_audio" name="xp3d_ambient_audio">
+        <option value="true">{% trans %}On after interaction{% endtrans %}</option>
+        <option value="false">{% trans %}Muted{% endtrans %}</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="xp3d_initial_view">{% trans %}Initial View{% endtrans %}</label>
+      <select class="form-control custom-select" id="xp3d_initial_view" name="xp3d_initial_view">
+        <option value="overview">{% trans %}Overview{% endtrans %}</option>
+        <option value="focus">{% trans %}Screen Focus{% endtrans %}</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <div class="form-group">
+    <label>Challenge Window Size</label>
+    <select class="form-control custom-select" name="challenge_window_size">
+        <option value="sm">Small</option>
+        <option value="norm">Normal</option>
+        <option value="lg">Large</option>
+        <option value="xl">Extra Large</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>
+      Challenge Category Order Custom Function<br>
+      <small class="form-text text-muted">
+        Define a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#description" target="_blank">custom compareFn function for Array.sort()</a> 
+        used to sort the challenge categories
+      </small>
+    </label>
+    <textarea class="form-control text-monospace" name="challenge_category_order" rows="5"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>
+      Challenge Order Custom Function<br>
+      <small class="form-text text-muted">
+        Define a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#description" target="_blank">custom compareFn function for Array.sort()</a> 
+        used to sort the challenges within categories
+      </small>
+    </label>
+    <textarea class="form-control text-monospace" name="challenge_order" rows="5"></textarea>
+  </div>
+
+  <div>
+    <div class="form-check">
+      <input type="checkbox" class="form-check-input" id="use_builtin_code_highlighter" name="use_builtin_code_highlighter" checked>
+      <label class="form-check-label" for="use_builtin_code_highlighter">
+        Use Built-In Syntax Highlighter
+      </label>
+    </div>
+    <small class="form-text text-muted">
+      The built-in syntax highlighter is lightweight and fast but may not always correctly highlight all languages. You can disable the built-in highlighter in order to use your own.
+    </small>
+  </div>
+
+  <button type="submit" class="btn btn-primary float-right mt-4">Update</button>
+</form>

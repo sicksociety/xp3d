@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set xp_window_kind = 'property' %}
+{% set xp_window_title = _('Notification History') %}
+
+{% block content %}
+  <section class="xp-account xp-property-sheet">
+    <header class="xp-account-header">
+      {{ xp.icon('bell') }}
+      <h1>{{ xp_window_title }}</h1>
+    </header>
+    <div class="xp-list-pane xp-notification-history">
+      {% if notifications %}
+        <ul role="list">
+          {% for notification in notifications %}
+            <li>
+              <details>
+                <summary>
+                  {{ xp.icon('bell') }}
+                  <strong>{{ notification.title }}</strong>
+                  <time data-time="{{ notification.date | isoformat }}">{{ notification.date | isoformat }}</time>
+                </summary>
+                <div class="xp-notification-message">{{ notification.html }}</div>
+              </details>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% trans %}There are no notifications yet.{% endtrans %}</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/notifications.js") }}
+{% endblock %}

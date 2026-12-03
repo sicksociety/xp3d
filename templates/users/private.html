@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% import "components/xp-accounts.html" as accounts with context %}
+{% set xp_window_kind = 'property' %}
+{% set xp_window_title = user.name ~ ' — ' ~ _('User Properties') %}
+
+{% block content %}
+  <section class="xp-account xp-property-sheet">
+
+    {{ accounts.identity(user, 'user', private=true) }}
+    {% include "components/errors.html" %}
+    {{ accounts.profile_tabs() }}
+    <div class="tab-content xp-property-panel">
+      <div class="tab-pane show active" id="xp-general" role="tabpanel" aria-labelledby="xp-general-tab" tabindex="0">
+        {{ accounts.details(user, 'user') }}
+        <div class="xp-account-rank">
+          <h2 class="xp-account-score"{% if not account.place %} hidden{% endif %}>
+          {% if account.place %}
+            {{ account.place }} <small>{% trans %}place{% endtrans %}</small>
+          {% endif %}
+        </h2>
+        <h2 class="xp-account-score"{% if not account %} hidden{% endif %}>
+          {% if account %}
+            {{ account.get_score(admin=True) }} <small>{% trans %}points{% endtrans %}</small>
+          {% endif %}
+        </h2>
+        </div>
+
+
+      </div>
+      <div class="tab-pane" id="xp-activity" role="tabpanel" aria-labelledby="xp-activity-tab" tabindex="0">
+    {% set solves = user.solves %}
+    {% set awards = user.awards %}
+
+    {% if solves or awards %}
+      {{ accounts.awards(awards) }}
+
+      <div class="row">
+        <div class="col-md-12">
+          <h2 class="xp-pane-heading">{% trans %}Solves{% endtrans %}</h2>
+          <div class="xp-list-pane xp-account-table"><table class="table align-middle">
+            <thead>
+            <tr>
+              <th>{% trans %}Challenge{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
+              <th>{% trans %}Value{% endtrans %}</th>
+              <th>{% trans %}Time{% endtrans %}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for solve in solves %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
+                    {{ solve.challenge.name }}
+                  </a>
+                </td>
+                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+                <td>{{ solve.challenge.value }}</td>
+                <td class="solve-time">
+                  <span data-time="{{ solve.date | isoformat }}"></span>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="clearfix"></div>
+
+      <div class="row" x-data="UserGraphs">
+        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+          <div class="progress">
+            <div 
+              class="progress-bar" 
+              role="progressbar" 
+              :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'rgb(0, 209, 64)' }" 
+            >
+            </div>
+            <div 
+              class="progress-bar" 
+              role="progressbar" 
+              :style="{ width: `${getFailPercentage()}%`, 'background-color': 'rgb(207, 38, 0)' }"
+            >
+            </div>
+          </div>
+          <div class="ps-2 float-start">
+            <svg height="16" width="16">
+              <circle cx="8" cy="8" r="5" fill="rgb(0, 209, 64)" />
+            </svg>
+            <small x-text="`Solves (${getSolvePercentage()}%)`"></small>
+          </div>
+          <div class="ps-2 float-start">
+            <svg height="16" width="16">
+              <circle cx="8" cy="8" r="5" fill="rgb(207, 38, 0)" />
+            </svg>
+            <small x-text="`Fails (${getFailPercentage()}%)`"></small>
+          </div>
+        </div>
+        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+          <div class="progress">
+            <template x-for="category in getCategoryBreakdown()" :key="category.name">
+              <div 
+                class="progress-bar" 
+                role="progressbar" 
+                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
+              >
+              </div>
+            </template>
+          </div>
+          <template x-for="category in getCategoryBreakdown()" :key="category.name">
+            <div class="ps-2 float-start">
+              <svg height="16" width="16">
+                <circle cx="8" cy="8" r="5" :fill="category.color" />
+              </svg>
+              <small x-text="`${category.name} (${category.percent}%)`"></small>
+            </div>
+          </template>
+        </div>
+        <br class="clearfix">
+        <div class="col-md-12 d-none d-md-block d-lg-block py-4">
+          <div id="score-graph" x-ref="scoregraph" class="xp-account-graph w-100 d-flex align-items-center">
+            <div class="text-center w-100">
+              <span role="status">{% trans %}Loading score history…{% endtrans %}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="xp-account-empty">
+        <p>
+          {% trans %}No solves yet{% endtrans %}
+        </p>
+      </div>
+    {% endif %}
+
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/users/private.js") }}
+{% endblock %}
+

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set xp_window_kind = 'error' %}
+{% set xp_cancel_url = url_for('views.static_html') %}
+{% set title = xp_error_heading %}
+
+{% block content %}
+  <div class="xp-error-content">
+    <div class="xp-error-message">
+      {{ xp.icon(xp_error_icon) }}
+      <div>
+        <h1>{{ xp_error_heading }}</h1>
+        <p>{{ xp_error_message | forceescape }}</p>
+      </div>
+    </div>
+
+    <dl class="xp-error-path">
+      <dt>{% trans %}Requested path{% endtrans %}</dt>
+      <dd><bdi dir="ltr">{{ request.script_root }}{{ request.path }}</bdi></dd>
+    </dl>
+
+    <div class="xp-error-actions" x-data>
+      <a class="xp-luna-button" href="{{ xp_cancel_url }}"
+        @click.exact="if (window.history.length > 1 && (window.navigation?.canGoBack || document.referrer)) { $event.preventDefault(); window.history.back() }">{% trans %}Back{% endtrans %}</a>
+      <a class="xp-luna-button xp-luna-primary" href="{{ xp_cancel_url }}">{% trans %}Home{% endtrans %}</a>
+    </div>
+  </div>
+{% endblock %}

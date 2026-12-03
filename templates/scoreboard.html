@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set xp_window_title = _('Task Manager — Scoreboard') ~ ' (taskmgr.exe)' %}
+{% set xp_window_kind = 'task-manager' %}
+
+{% block content %}
+  <section class="xp-scoreboard" x-data="Scoreboard" @bracket-change.window="setBracket($event.detail)">
+    {% include "components/errors.html" %}
+    <div class="xp-scoreboard-tabs" role="tablist" aria-label="{% trans %}Scoreboard views{% endtrans %}" @keydown="handleTabKey($event)">
+      <button id="xp-standings-tab" type="button" role="tab" aria-controls="scoreboard"
+        :aria-selected="String(tab === 'standings')" :tabindex="tab === 'standings' ? 0 : -1"
+        @click="selectTab('standings')">{% trans %}Standings{% endtrans %}</button>
+      <button id="xp-graph-tab" type="button" role="tab" aria-controls="xp-performance"
+        :aria-selected="String(tab === 'graph')" :tabindex="tab === 'graph' ? 0 : -1"
+        @click="selectTab('graph')">{% trans %}Performance Graph{% endtrans %}</button>
+    </div>
+    <div class="xp-scoreboard-panel">
+      <nav class="xp-scoreboard-brackets" aria-label="{% trans %}Brackets{% endtrans %}" x-cloak x-show="brackets.length">
+        <button class="xp-luna-button" type="button" :aria-pressed="String(activeBracket === null)"
+          @click="$dispatch('bracket-change', null)">{% trans %}All{% endtrans %}</button>
+        <template x-for="bracket in brackets" :key="bracket.id">
+          <button class="xp-luna-button" type="button" :aria-pressed="String(activeBracket === bracket.id)"
+            x-text="bracket.name" @click="$dispatch('bracket-change', bracket.id)"></button>
+        </template>
+      </nav>
+      <div id="scoreboard" role="tabpanel" aria-labelledby="xp-standings-tab" tabindex="0" x-show="tab === 'standings'">
+        <div class="xp-list-pane xp-scoreboard-list">
+          <p class="xp-scoreboard-status" role="status" :hidden="!standingsLoading">{% trans %}Loading standings…{% endtrans %}</p>
+          <p class="xp-scoreboard-status" role="status" x-cloak x-show="standingsError">{% trans %}Could not refresh standings.{% endtrans %}</p>
+          <p class="xp-scoreboard-status" x-cloak x-show="!standingsLoading && !standingsError && !hasScores">
+            {% if Configs.user_mode == 'teams' %}
+              {% trans %}No teams have scored yet.{% endtrans %}
+            {% else %}
+              {% trans %}No players have scored yet.{% endtrans %}
+            {% endif %}
+          </p>
+          <table x-cloak x-show="hasScores">
+            <thead>
+              <tr>
+                <th scope="col">{% trans %}Place{% endtrans %}</th>
+                <th scope="col">{{ get_mode_as_word(capitalize=True) }}</th>
+                <th scope="col">{% trans %}Score{% endtrans %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(standing, index) in visibleStandings" :key="standing.account_id">
+                <tr :class="{ 'xp-podium': index < 3, 'xp-selected': isSelf(standing) }">
+                  <th scope="row" x-text="activeBracket === null ? (standing.pos ?? index + 1) : index + 1"></th>
+                  <td>
+                    <a :href="standing.account_url" x-text="standing.name"></a>
+                    <span class="xp-bracket-name" x-show="standing.bracket_name" x-text="standing.bracket_name"></span>
+                    <span class="xp-self-rank" x-show="isSelf(standing)">
+                      {% if Configs.user_mode == 'teams' %}{% trans %}Your team{% endtrans %}{% else %}{% trans %}You{% endtrans %}{% endif %}
+                    </span>
+                  </td>
+                  <td x-text="standing.score"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="xp-performance" role="tabpanel" aria-labelledby="xp-graph-tab" tabindex="0" x-cloak x-show="tab === 'graph'">
+        <div class="xp-list-pane xp-performance-frame">
+          <p class="xp-scoreboard-status" role="status" :hidden="!graphLoading">{% trans %}Loading score history…{% endtrans %}</p>
+          <p class="xp-scoreboard-status" role="status" x-show="graphError">{% trans %}Could not refresh score history.{% endtrans %}</p>
+          <p class="xp-scoreboard-status" x-show="!graphLoading && !graphError && !hasGraph">{% trans %}No score history yet.{% endtrans %}</p>
+          <div id="score-graph" x-ref="scoregraph" x-show="hasGraph" role="img" aria-label="{% trans %}Score progression chart{% endtrans %}"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/scoreboard.js") }}
+{% endblock %}

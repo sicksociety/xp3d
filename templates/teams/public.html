@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% import "components/xp-accounts.html" as accounts with context %}
+{% set xp_window_kind = 'property' %}
+{% set xp_window_title = team.name ~ ' — ' ~ _('Team Properties') %}
+
+{% block content %}
+  <section class="xp-account xp-property-sheet">
+
+    {{ accounts.identity(team, 'team', private=false) }}
+    {% include "components/errors.html" %}
+    {{ accounts.profile_tabs() }}
+    <div class="tab-content xp-property-panel">
+      <div class="tab-pane show active" id="xp-general" role="tabpanel" aria-labelledby="xp-general-tab" tabindex="0">
+        {{ accounts.details(team, 'team') }}
+        <div class="xp-account-rank">
+          <h2 id="team-place" class="xp-account-score"{% if not scores_visible() or not place %} hidden{% endif %}>
+        {# This intentionally hides the team's place when scores are hidden because this can be
+          their internal profile and we don't want to leak their place in the CTF. #}
+
+        {# Public page hiding is done at the route level #}
+        {% if scores_visible() %}
+          {% if place %}
+            {{ place }}
+            <small>{% trans %}place{% endtrans %}</small>
+          {% endif %}
+        {% endif %}
+      </h2>
+
+      <h2 id="team-score" class="xp-account-score"{% if not score %} hidden{% endif %}>
+        {% if score %}
+          {{ score }}
+          <small>{% trans %}points{% endtrans %}</small>
+        {% endif %}
+      </h2>
+        </div>
+
+<div class="row">
+      <div class="col-md-12">
+        <h2 class="xp-pane-heading">{% trans %}Members{% endtrans %}</h2>
+        <div class="xp-list-pane xp-account-table"><table class="table table-striped align-middle">
+          <thead>
+          <tr>
+            <th>{% trans %}User Name{% endtrans %}</th>
+            <th>{% trans %}Score{% endtrans %}</th>
+          </tr>
+          </thead>
+          <tbody>
+          {% for member in team.members %}
+            <tr>
+              <td>
+                <a href="{{ url_for('users.public', user_id=member.id) }}">
+                  {{ member.name }}
+                </a>
+                {% if member.bracket_id %}
+                  <span class="badge bg-secondary ms-2">{{ member.bracket.name }}</span>
+                {% endif %}
+                {% if team.captain_id == member.id %}
+                  <span class="badge bg-primary ms-2">{% trans %}Captain{% endtrans %}</span>
+                {% endif %}
+              </td>
+              <td>{{ member.score }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+      </div>
+      <div class="tab-pane" id="xp-activity" role="tabpanel" aria-labelledby="xp-activity-tab" tabindex="0">
+    {% if solves or awards %}
+      {{ accounts.awards(awards) }}
+
+      <div class="row">
+        <div class="col-md-12">
+          <h2 class="xp-pane-heading">{% trans %}Solves{% endtrans %}</h2>
+          <div class="xp-list-pane xp-account-table"><table class="table align-middle">
+            <thead>
+            <tr>
+              <th class="text-center">{% trans %}Challenge{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
+              <th>{% trans %}Value{% endtrans %}</th>
+              <th>{% trans %}Time{% endtrans %}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for solve in solves %}
+              <tr>
+                <td class="text-center">
+                  <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
+                    {{ solve.challenge.name }}
+                  </a>
+                </td>
+                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+                <td>{{ solve.challenge.value }}</td>
+                <td class="solve-time">
+                  <span data-time="{{ solve.date | isoformat }}"></span>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="clearfix"></div>
+
+      <div class="row" x-data="TeamGraphs">
+        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+          <div class="progress">
+            <div
+              class="progress-bar"
+              role="progressbar"
+              :style="{ width: `${getSolvePercentage()}%`, 'background-color': 'rgb(0, 209, 64)' }"
+            >
+            </div>
+            <div
+              class="progress-bar"
+              role="progressbar"
+              :style="{ width: `${getFailPercentage()}%`, 'background-color': 'rgb(207, 38, 0)' }"
+            >
+            </div>
+          </div>
+          <div class="ps-2 float-start">
+            <svg height="16" width="16">
+              <circle cx="8" cy="8" r="5" fill="rgb(0, 209, 64)" />
+            </svg>
+            <small x-text="`Solves (${getSolvePercentage()}%)`"></small>
+          </div>
+          <div class="ps-2 float-start">
+            <svg height="16" width="16">
+              <circle cx="8" cy="8" r="5" fill="rgb(207, 38, 0)" />
+            </svg>
+            <small x-text="`Fails (${getFailPercentage()}%)`"></small>
+          </div>
+        </div>
+        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+          <div class="progress">
+            <template x-for="category in getCategoryBreakdown()" :key="category.name">
+              <div
+                class="progress-bar"
+                role="progressbar"
+                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
+              >
+              </div>
+            </template>
+          </div>
+          <template x-for="category in getCategoryBreakdown()" :key="category.name">
+            <div class="ps-2 float-start">
+              <svg height="16" width="16">
+                <circle cx="8" cy="8" r="5" :fill="category.color" />
+              </svg>
+              <small x-text="`${category.name} (${category.percent}%)`"></small>
+            </div>
+          </template>
+        </div>
+
+        <br class="clearfix">
+
+        <div class="col-md-12">
+          <div id="score-graph" x-ref="scoregraph" class="xp-account-graph w-100 d-flex align-items-center">
+            <div class="text-center w-100">
+              <span role="status">{% trans %}Loading score history…{% endtrans %}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="xp-account-empty">
+        <p>
+          {% trans %}No solves yet{% endtrans %}
+        </p>
+      </div>
+    {% endif %}
+
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+      window.TEAM =
+      {{
+        {
+           'type': 'team',
+           'id': team.id,
+           'name': team.name,
+           'account_id': team.id,
+        } | tojson
+      }}
+  </script>
+
+  {{ Assets.js("assets/js/teams/public.js") }}
+{% endblock %}

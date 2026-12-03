@@ -1,0 +1,5 @@
+{% extends "errors/dialog.html" %}
+{% set xp_window_title = _('Location is not available') %}
+{% set xp_error_heading = _('403 Access is denied') %}
+{% set xp_error_message = error or _('You do not have permission to open this page.') %}
+{% set xp_error_icon = 'warning' %}
