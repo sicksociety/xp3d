@@ -1,0 +1,54 @@
+import * as echarts from "echarts/core";
+import { LineChart } from "echarts/charts";
+import {
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  DatasetComponent,
+  TransformComponent,
+  LegendComponent,
+  ToolboxComponent,
+  DataZoomComponent,
+} from "echarts/components";
+// Features like Universal Transition and Label Layout
+import { LabelLayout, UniversalTransition } from "echarts/features";
+// Import the Canvas renderer
+// Note that introducing the CanvasRenderer or SVGRenderer is a required step
+import { CanvasRenderer } from "echarts/renderers";
+
+// Register the required components
+echarts.use([
+  LineChart,
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  DatasetComponent,
+  TransformComponent,
+  LegendComponent,
+  ToolboxComponent,
+  DataZoomComponent,
+  LabelLayout,
+  UniversalTransition,
+  CanvasRenderer,
+]);
+
+export function embed(target, option, { autoResize = true } = {}) {
+  const createChart = () => {
+    const chart = echarts.init(target);
+    chart.setOption(option, true);
+    return chart;
+  };
+
+  if (!autoResize) return createChart();
+
+  let chart;
+  const fit = () => {
+    if (!target.clientWidth || !target.clientHeight) return;
+    if (chart) chart.resize();
+    else chart = createChart();
+  };
+  fit();
+  const observer = new ResizeObserver(fit);
+  observer.observe(target);
+  return chart;
+}
