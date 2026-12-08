@@ -1,0 +1,162 @@
+{
+  "assets/fonts/ibm-plex-sans-variable-latin.woff2": {
+    "file": "assets/ibm-plex-sans-variable-latin.e2291e84.woff2",
+    "src": "assets/fonts/ibm-plex-sans-variable-latin.woff2"
+  },
+  "assets/fonts/sora-600-latin.woff2": {
+    "file": "assets/sora-600-latin.fa9ab76f.woff2",
+    "src": "assets/fonts/sora-600-latin.woff2"
+  },
+  "assets/js/index.js": {
+    "file": "assets/index.b7a91253.js",
+    "src": "assets/js/index.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "assets/js/workstation/scene.js"
+    ]
+  },
+  "assets/js/page.js": {
+    "file": "assets/page.45e530a6.js",
+    "src": "assets/js/page.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "assets/js/setup.js": {
+    "file": "assets/setup.b9ba432b.js",
+    "src": "assets/js/setup.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "assets/js/settings.js": {
+    "file": "assets/settings.2ba9f2c8.js",
+    "src": "assets/js/settings.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_clipboard.7d4843d6.js"
+    ]
+  },
+  "assets/js/challenges.js": {
+    "file": "assets/challenges.49ee8597.js",
+    "src": "assets/js/challenges.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "assets/js/scoreboard.js": {
+    "file": "assets/scoreboard.cc6b4e70.js",
+    "src": "assets/js/scoreboard.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_index.bd3942d2.js",
+      "_echarts.128204f2.js"
+    ]
+  },
+  "assets/js/notifications.js": {
+    "file": "assets/notifications.919a24fe.js",
+    "src": "assets/js/notifications.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "assets/js/teams/public.js": {
+    "file": "assets/teams_public.0a8a4983.js",
+    "src": "assets/js/teams/public.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_userscore.796f561f.js",
+      "_index.bd3942d2.js",
+      "_echarts.128204f2.js"
+    ]
+  },
+  "assets/js/teams/private.js": {
+    "file": "assets/teams_private.9a1568aa.js",
+    "src": "assets/js/teams/private.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_clipboard.7d4843d6.js",
+      "_userscore.796f561f.js",
+      "_index.bd3942d2.js",
+      "_echarts.128204f2.js"
+    ]
+  },
+  "assets/js/teams/list.js": {
+    "file": "assets/teams_list.e2078d75.js",
+    "src": "assets/js/teams/list.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "assets/js/users/public.js": {
+    "file": "assets/users_public.dd626f93.js",
+    "src": "assets/js/users/public.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_userscore.796f561f.js",
+      "_index.bd3942d2.js",
+      "_echarts.128204f2.js"
+    ]
+  },
+  "assets/js/users/private.js": {
+    "file": "assets/users_private.2a3ad581.js",
+    "src": "assets/js/users/private.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js",
+      "_userscore.796f561f.js",
+      "_index.bd3942d2.js",
+      "_echarts.128204f2.js"
+    ]
+  },
+  "assets/js/users/list.js": {
+    "file": "assets/users_list.8f202b92.js",
+    "src": "assets/js/users/list.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "_echarts.128204f2.js": {
+    "file": "assets/echarts.128204f2.js"
+  },
+  "_clipboard.7d4843d6.js": {
+    "file": "assets/clipboard.7d4843d6.js",
+    "imports": [
+      "assets/js/index.js"
+    ]
+  },
+  "_index.bd3942d2.js": {
+    "file": "assets/index.bd3942d2.js",
+    "imports": [
+      "_echarts.128204f2.js"
+    ]
+  },
+  "_userscore.796f561f.js": {
+    "file": "assets/userscore.796f561f.js",
+    "imports": [
+      "assets/js/index.js",
+      "_index.bd3942d2.js"
+    ]
+  },
+  "assets/js/workstation/scene.js": {
+    "file": "assets/scene.4c88536c.js",
+    "src": "assets/js/workstation/scene.js",
+    "isDynamicEntry": true
+  },
+  "assets/scss/main.scss": {
+    "file": "assets/main.3a43a5e2.css",
+    "src": "assets/scss/main.scss",
+    "isEntry": true
+  }
+}
