@@ -30,11 +30,13 @@ export function setupWorkstationBoot(stage, unlockAudio, motionEnabled) {
     stage.dispatchEvent(new Event("xp3d:entered"));
     if (motionEnabled() && !document.hidden && boot.animate) {
       boot.classList.add("is-revealing");
-      await boot.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 480,
-        easing: "ease-in-out",
-        fill: "forwards",
-      }).finished.catch(() => {});
+      await boot
+        .animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 480,
+          easing: "ease-in-out",
+          fill: "forwards",
+        })
+        .finished.catch(() => {});
     }
     boot.close();
     boot.removeAttribute("aria-busy");
@@ -44,5 +46,7 @@ export function setupWorkstationBoot(stage, unlockAudio, motionEnabled) {
   });
 
   boot.showModal();
-  return ready => { viewReady = ready; };
+  return ready => {
+    viewReady = ready;
+  };
 }

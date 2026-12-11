@@ -505,7 +505,19 @@ export function createWorkstation(canvas, { eventName, hostLabel }) {
       }
       return false;
     },
-    draw({ width, height, orbit, navigation, mouseOffset, now, motion, zoom, hover, exploring, entry }) {
+    draw({
+      width,
+      height,
+      orbit,
+      navigation,
+      mouseOffset,
+      now,
+      motion,
+      zoom,
+      hover,
+      exploring,
+      entry,
+    }) {
       if (width !== oldWidth || height !== oldHeight) {
         renderer.setSize(width, height, false);
         oldWidth = width;
@@ -513,22 +525,36 @@ export function createWorkstation(canvas, { eventName, hostLabel }) {
       }
 
       const aspect = width / height;
-      const wide = Math.max(5.95, 8.1 / aspect) *
+      const wide =
+        Math.max(5.95, 8.1 / aspect) *
         Math.max(exploring ? 0.53 : aspect < 1.35 ? 0.95 : 0.84, navigation.scale);
       const close =
         Math.max(screenHeight / 2, screenWidth / (aspect * 2)) * crt.scale.x;
       const idle = motion ? Math.sin(now / 2350) : 0;
       const heading = 0.58 + navigation.x + orbit.x * 0.34 + idle * 0.009;
-      const azimuth = (exploring ? heading : Math.min(1.14, Math.max(-0.72, heading))) * (1 - zoom);
-      const elevation = Math.min(exploring ? 1.37 : 0.78, Math.max(exploring ? 0.16 : 0.21,
-        0.44 + navigation.y + orbit.y * 0.36 + idle * 0.005)) * (1 - zoom);
+      const azimuth =
+        (exploring ? heading : Math.min(1.14, Math.max(-0.72, heading))) * (1 - zoom);
+      const elevation =
+        Math.min(
+          exploring ? 1.37 : 0.78,
+          Math.max(
+            exploring ? 0.16 : 0.21,
+            0.44 + navigation.y + orbit.y * 0.36 + idle * 0.005,
+          ),
+        ) *
+        (1 - zoom);
       const sinAzimuth = Math.sin(azimuth);
       const cosAzimuth = Math.cos(azimuth);
       const sinElevation = Math.sin(elevation);
       const cosElevation = Math.cos(elevation);
       cameraRight.set(cosAzimuth, 0, -sinAzimuth);
-      cameraUp.set(-sinAzimuth * sinElevation, cosElevation, -cosAzimuth * sinElevation);
-      target.copy(overviewTarget)
+      cameraUp.set(
+        -sinAzimuth * sinElevation,
+        cosElevation,
+        -cosAzimuth * sinElevation,
+      );
+      target
+        .copy(overviewTarget)
         .addScaledVector(cameraRight, navigation.panX)
         .addScaledVector(cameraUp, navigation.panY);
       target.y = Math.max(0.55, target.y);

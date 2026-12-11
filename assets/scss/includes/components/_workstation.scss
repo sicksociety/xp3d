@@ -70,7 +70,11 @@
   justify-items: start;
   gap: 0.25rem;
   max-inline-size: calc(100% - 2rem);
-  font: 0.75rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font:
+    0.75rem/1.3 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
   font-variant-numeric: tabular-nums;
   color: #fafafa;
 }
@@ -124,7 +128,8 @@
   height: 100%;
   overflow: clip;
   transform-origin: 0 0;
-  background: var(--xp-wallpaper, none) center / cover no-repeat,
+  background:
+    var(--xp-wallpaper, none) center / cover no-repeat,
     radial-gradient(ellipse 50% 60% at 85% 18%, #76a6bc 0%, transparent 75%),
     radial-gradient(ellipse 95% 37% at 90% 110%, #6d9965 98%, transparent 100%),
     radial-gradient(ellipse 87% 25% at 18% 106%, #4c745f 98%, transparent 100%),
@@ -133,7 +138,8 @@
 
 [data-view="desk"] .xp-desktop,
 .is-camera-transitioning .xp-desktop {
-  border-radius: calc(1.1% * var(--xp-crt-glass, 1)) / calc(1.45% * var(--xp-crt-glass, 1));
+  border-radius: calc(1.1% * var(--xp-crt-glass, 1)) /
+    calc(1.45% * var(--xp-crt-glass, 1));
 
   &.is-focus-target {
     cursor: pointer;
@@ -147,9 +153,18 @@
     opacity: var(--xp-crt-glass, 1);
     pointer-events: none;
     border-radius: inherit;
-    background:
-      radial-gradient(ellipse 92% 94% at 50% 48%, transparent 58%, #0c192444 88%, #090f1b70),
-      radial-gradient(ellipse 77% 50% at 26% -21%, #f4e4c746, #e1e7f214 66%, transparent 73%);
+    background: radial-gradient(
+        ellipse 92% 94% at 50% 48%,
+        transparent 58%,
+        #0c192444 88%,
+        #090f1b70
+      ),
+      radial-gradient(
+        ellipse 77% 50% at 26% -21%,
+        #f4e4c746,
+        #e1e7f214 66%,
+        transparent 73%
+      );
     box-shadow: inset 0 0 9px #08131c65;
 
     @media (prefers-reduced-motion: no-preference) {
@@ -159,7 +174,9 @@
 }
 
 [data-view="desk"].is-hovering-workstation .xp-desktop::before {
-  box-shadow: inset 0 0 9px #08131c65, inset 0 0 20px #b6ddfa4a;
+  box-shadow:
+    inset 0 0 9px #08131c65,
+    inset 0 0 20px #b6ddfa4a;
 }
 
 .xp-workspace {
@@ -637,7 +654,9 @@
   margin-inline-end: auto;
   color: #edf5fc;
 
-  a { color: inherit; }
+  a {
+    color: inherit;
+  }
 }
 
 .xp-system-info .xp-credits,
@@ -846,7 +865,10 @@
     border: 1px solid #605649;
     border-radius: 6px;
     background: linear-gradient(168deg, #e0d5bb, #c6b699 69%, #b1a184);
-    box-shadow: inset 0 1px 1px #f1e5c9, inset 0 -2px 1px #887a627d, 0 2px 2px #332c2675;
+    box-shadow:
+      inset 0 1px 1px #f1e5c9,
+      inset 0 -2px 1px #887a627d,
+      0 2px 2px #332c2675;
     color: #3e3528;
     font-size: 12px;
     font-weight: 650;
@@ -880,7 +902,10 @@
   background: linear-gradient(168deg, #eee9dc, #c9c5b9);
   box-shadow: inset 0 0 0 1px #f6eddb;
   color: #213b52;
-  font: 700 15px/1.05 Tahoma, "IBM Plex Sans", sans-serif;
+  font:
+    700 15px/1.05 Tahoma,
+    "IBM Plex Sans",
+    sans-serif;
   white-space: nowrap;
 
   .xp-bezel-emblem {
@@ -908,7 +933,10 @@
   justify-self: end;
   padding-inline-end: 3px;
   color: #473c2c;
-  font: 600 9px/1 Tahoma, "IBM Plex Sans", sans-serif;
+  font:
+    600 9px/1 Tahoma,
+    "IBM Plex Sans",
+    sans-serif;
   text-shadow: 0 1px #f0dfbe;
 }
 
@@ -919,7 +947,10 @@
   border-radius: 50%;
   border: 2px solid #3b4432;
   background: radial-gradient(circle at 40% 37%, #d8ffb9 3%, #86e565 38%, #358741 80%);
-  box-shadow: inset 0 1px 1px #1b401d, 0 0 5px #9fe68a, 0 1px #e9dfc7;
+  box-shadow:
+    inset 0 1px 1px #1b401d,
+    0 0 5px #9fe68a,
+    0 1px #e9dfc7;
 }
 
 .xp-scanlines {
@@ -1205,7 +1236,9 @@
   h1 {
     margin: 0.75rem 0 0.65rem;
     color: inherit;
-    font: 600 clamp(1.35rem, 4.5vw, 2.25rem)/1.12 Sora, var(--xp-chrome-font);
+    font:
+      600 clamp(1.35rem, 4.5vw, 2.25rem) / 1.12 Sora,
+      var(--xp-chrome-font);
     letter-spacing: -0.02em;
     text-transform: uppercase;
     text-wrap: balance;
@@ -1226,7 +1259,11 @@
 
   .xp-boot-tag,
   .xp-boot-credit {
-    font: 0.75rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font:
+      0.75rem/1.4 ui-monospace,
+      "Cascadia Mono",
+      Consolas,
+      monospace;
   }
 
   .xp-boot-tag {
@@ -1240,7 +1277,9 @@
     border-block-start: 1px solid #334751;
     color: #c4d3df;
 
-    a { color: inherit; }
+    a {
+      color: inherit;
+    }
   }
 }
 
@@ -1252,7 +1291,11 @@
   padding: 0.72rem 0.95rem;
   background: #172720;
   color: #dcfaeb;
-  font: 650 clamp(0.75rem, 2.6vw, 0.85rem)/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font:
+    650 clamp(0.75rem, 2.6vw, 0.85rem) / 1.4 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
   overflow-wrap: anywhere;
 
   &:hover {
@@ -1263,7 +1306,11 @@
 .xp-boot-hint {
   margin: 0;
   color: #b3c5d3;
-  font: 0.76rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font:
+    0.76rem/1.4 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
 
   span {
     display: block;
@@ -1294,13 +1341,21 @@
 }
 
 @keyframes xp-type-in {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 @keyframes xp-hud-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 [data-xp-free-camera][aria-pressed="false"] svg:nth-child(2),

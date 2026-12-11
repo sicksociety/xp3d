@@ -47,10 +47,10 @@
   --cf-info-tint: rgba(109, 133, 166, 0.16);
 
   // Typography stacks (2 self-hosted latin woff2 files + non-Latin system fallback)
-  --font-display: "Sora", "IBM Plex Sans", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", system-ui, "Noto Sans", sans-serif;
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  --font-display: "Sora", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     system-ui, "Noto Sans", sans-serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
     "Liberation Mono", monospace;
   --cf-font-display: var(--font-display);

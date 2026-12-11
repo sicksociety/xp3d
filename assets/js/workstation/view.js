@@ -76,9 +76,17 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
   function drawScene(now = performance.now(), zoom = 0) {
     const { width, height } = size();
     return scene.draw({
-      width, height, orbit, navigation, mouseOffset: mouse, now,
-      motion: motionEnabled && !entryPending, zoom, hover,
-      exploring: freeCamera || returningToGuide, entry: introAmount,
+      width,
+      height,
+      orbit,
+      navigation,
+      mouseOffset: mouse,
+      now,
+      motion: motionEnabled && !entryPending,
+      zoom,
+      hover,
+      exploring: freeCamera || returningToGuide,
+      entry: introAmount,
     });
   }
 
@@ -227,7 +235,9 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
       updateCameraControls();
     }
     const followMouse = (current, target) =>
-      Math.abs(target - current) < 0.001 ? target : current + (target - current) * damping;
+      Math.abs(target - current) < 0.001
+        ? target
+        : current + (target - current) * damping;
     mouse.x = followMouse(mouse.x, mouseTarget.x);
     mouse.y = followMouse(mouse.y, mouseTarget.y);
     hover += (Number(hoverTarget) - hover) * damping;
@@ -300,7 +310,10 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
     hud.hidden = true;
     const from = transition?.zoom ?? (stage.dataset.view === "desk" ? 0 : 1);
     const to = mode === "desk" ? 0 : 1;
-    const duration = Math.max(140, Math.abs(to - from) * (mode === "focus" ? 620 : 520));
+    const duration = Math.max(
+      140,
+      Math.abs(to - from) * (mode === "focus" ? 620 : 520),
+    );
     transition = {
       duration,
       start: performance.now(),
@@ -439,7 +452,11 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
     if (event.type === "pointermove" && event.pointerType !== "mouse") return;
     if (event.sourceCapabilities?.firesTouchEvents) return;
     const { clientX, clientY, target } = event;
-    if (lastPointer?.x === clientX && lastPointer.y === clientY && lastPointer.target === target)
+    if (
+      lastPointer?.x === clientX &&
+      lastPointer.y === clientY &&
+      lastPointer.target === target
+    )
       return;
     lastPointer = { x: clientX, y: clientY, target };
 
@@ -454,7 +471,7 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
           canvas.classList.add("is-orbiting");
         }
         if (drag.pan) {
-          const unitsPerPixel = 12 * navigationTarget.scale / stage.clientHeight;
+          const unitsPerPixel = (12 * navigationTarget.scale) / stage.clientHeight;
           navigationTarget.panX = clamp(drag.panX - dx * unitsPerPixel, -14, 14);
           navigationTarget.panY = clamp(drag.panY + dy * unitsPerPixel, -6, 10);
         } else {
@@ -470,13 +487,24 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
 
     const overScreen = desktop.contains(target);
     const overHardware = bezel.contains(target);
-    setHover(overScreen || overHardware || (target === canvas && hitsDesk(event, true)));
+    setHover(
+      overScreen || overHardware || (target === canvas && hitsDesk(event, true)),
+    );
     canvas.classList.toggle("is-focus-target", target === canvas && hoverTarget);
-    desktop.classList.toggle("is-focus-target", overScreen && !target.closest(desktopControls));
+    desktop.classList.toggle(
+      "is-focus-target",
+      overScreen && !target.closest(desktopControls),
+    );
     if (motionEnabled) {
       const rect = stage.getBoundingClientRect();
-      mouseTarget.x = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
-      mouseTarget.y = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+      mouseTarget.x = Math.max(
+        -1,
+        Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1),
+      );
+      mouseTarget.y = Math.max(
+        -1,
+        Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1),
+      );
       pointer.x = mouseTarget.x * 0.8;
       pointer.y = mouseTarget.y * 0.45;
     }
@@ -495,11 +523,17 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
   canvas.addEventListener("pointerdown", event => {
     if (!deskIsActive()) return;
     suppressClick = false;
-    if (!freeCamera || event.pointerType !== "mouse" || ![0, 2].includes(event.button)) return;
+    if (!freeCamera || event.pointerType !== "mouse" || ![0, 2].includes(event.button))
+      return;
     drag = {
-      id: event.pointerId, x: event.clientX, y: event.clientY,
-      orbitX: navigationTarget.x, orbitY: navigationTarget.y,
-      pan: event.button === 2, panX: navigationTarget.panX, panY: navigationTarget.panY,
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      orbitX: navigationTarget.x,
+      orbitY: navigationTarget.y,
+      pan: event.button === 2,
+      panX: navigationTarget.panX,
+      panY: navigationTarget.panY,
     };
   });
 
@@ -512,22 +546,42 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
   }
 
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    window.addEventListener(type, event => {
-      if (event.pointerId === drag?.id) endDrag();
-    }, true);
+    window.addEventListener(
+      type,
+      event => {
+        if (event.pointerId === drag?.id) endDrag();
+      },
+      true,
+    );
   }
   window.addEventListener("blur", endDrag);
   canvas.addEventListener("contextmenu", event => {
     if (freeCamera) event.preventDefault();
   });
-  canvas.addEventListener("wheel", event => {
-    if (!freeCamera || !deskIsActive() || event.ctrlKey || event.metaKey || !event.deltaY) return;
-    event.preventDefault();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
-    const delta = clamp(event.deltaY * unit, -160, 160);
-    navigationTarget.scale = clamp(navigationTarget.scale + delta * 0.0013, 0.53, 2.4);
-    requestDraw();
-  }, { passive: false });
+  canvas.addEventListener(
+    "wheel",
+    event => {
+      if (
+        !freeCamera ||
+        !deskIsActive() ||
+        event.ctrlKey ||
+        event.metaKey ||
+        !event.deltaY
+      )
+        return;
+      event.preventDefault();
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+      const delta = clamp(event.deltaY * unit, -160, 160);
+      navigationTarget.scale = clamp(
+        navigationTarget.scale + delta * 0.0013,
+        0.53,
+        2.4,
+      );
+      requestDraw();
+    },
+    { passive: false },
+  );
 
   window.addEventListener("pointermove", trackMouse, { capture: true, passive: true });
   window.addEventListener("mousemove", trackMouse, { capture: true, passive: true });
@@ -539,7 +593,8 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
     "keydown",
     event => {
       if (
-        deskIsActive() && motionEnabled &&
+        deskIsActive() &&
+        motionEnabled &&
         !event.repeat &&
         scene.pressKey(event.code, performance.now())
       )
@@ -585,10 +640,14 @@ export function setupWorkstationView(stage, preferences, motionEnabled) {
     else if (document.hidden && introStart !== undefined) finishIntro();
     else requestDraw();
   });
-  boot?.addEventListener("close", () => {
-    syncDiskLight();
-    requestDraw();
-  }, { once: true });
+  boot?.addEventListener(
+    "close",
+    () => {
+      syncDiskLight();
+      requestDraw();
+    },
+    { once: true },
+  );
   canvas.addEventListener("webglcontextlost", fail);
 
   updateButtons("focus");

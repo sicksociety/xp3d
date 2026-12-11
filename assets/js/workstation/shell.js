@@ -224,7 +224,8 @@ export function setupTitlebarDrag(stage, windowFrame, titlebar, bounds) {
   }
 
   const resize = new ResizeObserver(entries => {
-    if (!bounds.clientWidth || !windowFrame.offsetHeight || !position.some(Boolean)) return;
+    if (!bounds.clientWidth || !windowFrame.offsetHeight || !position.some(Boolean))
+      return;
     if (entries.some(({ target }) => target === stage)) {
       reset();
     } else {
@@ -411,7 +412,6 @@ function setupTray(stage) {
     setScanlines(enabled);
     preferences.set("scanlines", enabled ? "on" : "off");
   });
-
 }
 function setupSystemInfo(stage) {
   const start = stage.querySelector("[data-xp-start]");

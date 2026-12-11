@@ -1,7 +1,17 @@
 const chimes = {
-  startup: [[261.63, 392, 523.25], [329.63, 493.88, 659.25]],
-  success: [[392, 493.88], [523.25, 659.25, 783.99]],
-  "first-blood": [[392, 587.33], [493.88, 659.25], [587.33, 783.99, 987.77]],
+  startup: [
+    [261.63, 392, 523.25],
+    [329.63, 493.88, 659.25],
+  ],
+  success: [
+    [392, 493.88],
+    [523.25, 659.25, 783.99],
+  ],
+  "first-blood": [
+    [392, 587.33],
+    [493.88, 659.25],
+    [587.33, 783.99, 987.77],
+  ],
   warning: [[349.23], [293.66]],
 };
 
@@ -11,9 +21,11 @@ function createRoomTone(context) {
   const overlap = Math.round(rate * 0.09);
   const buffer = context.createBuffer(2, length, rate);
   const air = new Float32Array(length + overlap);
-  const poles = [85, 410, 2100].map(hz => Math.exp(-2 * Math.PI * hz / rate));
-  const weights = poles.map((pole, i) => [0.32, 0.29, 0.22][i] * Math.sqrt(1 - pole * pole));
-  const brownPole = Math.exp(-2 * Math.PI * 24 / rate);
+  const poles = [85, 410, 2100].map(hz => Math.exp((-2 * Math.PI * hz) / rate));
+  const weights = poles.map(
+    (pole, i) => [0.32, 0.29, 0.22][i] * Math.sqrt(1 - pole * pole),
+  );
+  const brownPole = Math.exp((-2 * Math.PI * 24) / rate);
   const warmup = Math.round(rate * 0.12);
 
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
@@ -62,12 +74,20 @@ export function setupWorkstationAudio(stage, preferences) {
   let mixChange = 0;
   const pressed = new Set();
 
-  const roomGain = () => view === "desk" ? 0.11 : 0.04;
+  const roomGain = () => (view === "desk" ? 0.11 : 0.04);
   window.__xp3dAudioState = {
-    get context() { return context?.state ?? (Audio ? "idle" : "unavailable"); },
-    get muted() { return muted; },
-    get roomGain() { return roomGain(); },
-    get masterGain() { return master?.gain.value ?? 0; },
+    get context() {
+      return context?.state ?? (Audio ? "idle" : "unavailable");
+    },
+    get muted() {
+      return muted;
+    },
+    get roomGain() {
+      return roomGain();
+    },
+    get masterGain() {
+      return master?.gain.value ?? 0;
+    },
   };
 
   const audible = () => !muted && !document.hidden && context?.state === "running";
@@ -107,7 +127,8 @@ export function setupWorkstationAudio(stage, preferences) {
     room.loop = true;
     roomLevel = context.createGain();
     roomLevel.gain.value = 0;
-    room.connect(filter("highpass", 350))
+    room
+      .connect(filter("highpass", 350))
       .connect(filter("lowpass", 950))
       .connect(roomLevel)
       .connect(master);
@@ -188,8 +209,14 @@ export function setupWorkstationAudio(stage, preferences) {
   function switchTransient(frequency, duration, volume, body) {
     if (!audible()) return;
     const now = context.currentTime;
-    playSource(noiseSource(), filterToMaster("bandpass", frequency),
-      now, duration, volume, 0.002);
+    playSource(
+      noiseSource(),
+      filterToMaster("bandpass", frequency),
+      now,
+      duration,
+      volume,
+      0.002,
+    );
     tone(body, body * 0.58, now, duration * 0.7, volume * 0.16);
   }
 
@@ -219,26 +246,52 @@ export function setupWorkstationAudio(stage, preferences) {
   }
 
   const capture = { capture: true, passive: true };
-  window.addEventListener("pointerdown", async event => {
-    if (boot?.open || !event.isTrusted || muted) return;
-    pressed.add(event.pointerId);
-    if (await unlock()) switchTransient(2450, 0.029, 0.19, 310);
-  }, capture);
-  window.addEventListener("pointerup", async event => {
-    if (!event.isTrusted || !pressed.delete(event.pointerId)) return;
-    if (await unlock()) switchTransient(3650, 0.022, 0.14, 430);
-  }, capture);
-  window.addEventListener("pointercancel", event => pressed.delete(event.pointerId), capture);
-  window.addEventListener("click", event => {
-    if (!boot?.open && event.isTrusted && !soundControl(event)) void unlock();
-  }, capture);
-  window.addEventListener("keydown", async event => {
-    if (boot?.open || !event.isTrusted || (soundControl(event) && [" ", "Enter"].includes(event.key))) return;
-    const typing = event.target.matches?.("input, textarea") || event.target.isContentEditable;
-    if (await unlock() && typing) {
-      switchTransient(1950 + Math.random() * 450, 0.041, 0.16, 240);
-    }
-  }, capture);
+  window.addEventListener(
+    "pointerdown",
+    async event => {
+      if (boot?.open || !event.isTrusted || muted) return;
+      pressed.add(event.pointerId);
+      if (await unlock()) switchTransient(2450, 0.029, 0.19, 310);
+    },
+    capture,
+  );
+  window.addEventListener(
+    "pointerup",
+    async event => {
+      if (!event.isTrusted || !pressed.delete(event.pointerId)) return;
+      if (await unlock()) switchTransient(3650, 0.022, 0.14, 430);
+    },
+    capture,
+  );
+  window.addEventListener(
+    "pointercancel",
+    event => pressed.delete(event.pointerId),
+    capture,
+  );
+  window.addEventListener(
+    "click",
+    event => {
+      if (!boot?.open && event.isTrusted && !soundControl(event)) void unlock();
+    },
+    capture,
+  );
+  window.addEventListener(
+    "keydown",
+    async event => {
+      if (
+        boot?.open ||
+        !event.isTrusted ||
+        (soundControl(event) && [" ", "Enter"].includes(event.key))
+      )
+        return;
+      const typing =
+        event.target.matches?.("input, textarea") || event.target.isContentEditable;
+      if ((await unlock()) && typing) {
+        switchTransient(1950 + Math.random() * 450, 0.041, 0.16, 240);
+      }
+    },
+    capture,
+  );
 
   stage.addEventListener("xp3d:view", async ({ detail }) => {
     const change = ++mixChange;
@@ -247,13 +300,17 @@ export function setupWorkstationAudio(stage, preferences) {
     updateMix();
     if (whoosh) setLevel(whoosh.gain, 0.0001, 0.02);
     whoosh = undefined;
-    if (!detail?.duration || !context || !(await unlock()) || change !== mixChange) return;
+    if (!detail?.duration || !context || !(await unlock()) || change !== mixChange)
+      return;
 
     const duration = (detail.duration - (performance.now() - startedAt)) / 1000;
     if (duration < 0.04) return;
     const now = context.currentTime;
     const sweep = filterToMaster("bandpass", view === "focus" ? 390 : 930);
-    sweep.frequency.exponentialRampToValueAtTime(view === "focus" ? 930 : 390, now + duration);
+    sweep.frequency.exponentialRampToValueAtTime(
+      view === "focus" ? 930 : 390,
+      now + duration,
+    );
     whoosh = playSource(noiseSource(), sweep, now, duration, 0.08, duration * 0.31);
   });
   document.addEventListener("visibilitychange", () => {
@@ -262,7 +319,9 @@ export function setupWorkstationAudio(stage, preferences) {
     if (document.hidden) {
       pressed.clear();
       if (context?.state === "running") {
-        suspendTimer = setTimeout(() => { void context.suspend().catch(() => {}); }, 180);
+        suspendTimer = setTimeout(() => {
+          void context.suspend().catch(() => {});
+        }, 180);
       }
     } else if (started && !muted) {
       void unlock();
